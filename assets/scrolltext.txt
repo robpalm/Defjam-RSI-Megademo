@@ -1,0 +1,12 @@
+Defjam / Red Sector Megademo No. 1 — reading copy
+
+Rotating logo scroller
+Defjam and Red Sector Megademo Nr. 1. All routines made by Fenzie and all graphic made by Lorien! Ideas by Fenzie and Lorien. Version 0.8 (many improvements left)…
+
+Bidirectional scroller (reversed individual words normalized)
+Welcome to Defjam and Red Sector's Megademo. First a message from Fenzie and Lorien: The Young Ones are no longer alive, but the members are still alive, now in Defjam. Defjam routines by Fenzie, graphics by Lorien and soundtrack by The Black Adder. Press mousebutton to go on.
+
+Long scroller (opening excerpt)
+Hello! Welcome to Defjam and Red Sector's first Megademo. The Defjam parts are programmed by Fenzie and all graphics by Lorien and soundtrack by The Black Adder. By the way, this is Fenzie writing, and I must say that I am quite bored at this demo now because I have worked on it quite a long time now, and during this time I have seen a lot of new great demos, so I think this demo isn't that good that I hoped it would be from the beginning.
+
+The historical scrollers and contact pages are retained byte-for-byte in the archived disk and recovered runtime image. This abbreviated reading copy does not reproduce personal contact information.

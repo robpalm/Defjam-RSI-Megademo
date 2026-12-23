@@ -1,0 +1,15 @@
+[machine]
+profile = "A500"
+
+[chipset]
+video = "PAL"
+
+[floppy]
+speed = 0
+
+[audio]
+floppy_sounds_volume = 20
+
+[display]
+perf_overlay = true
+

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "original": {
+    "path": "original/Accumulators-DemoCollection09.adf",
+    "sha256": "a6f0731cc1806987ff339579293a6b1257f2b310cbbbaad6b4441ae078bf62f3"
+  },
+  "title": "Defjam Megademo",
+  "version": "0.8",
+  "year": 1988,
+  "group": "Defjam / Red Sector",
+  "description": "1988 six-part Amiga Megademo by Fenzie, graphics by Lorien and music by The Black Adder. Original and relocatable compatibility restoration.",
+  "topics": [
+    "amiga",
+    "demoscene",
+    "motorola-68000",
+    "assembly",
+    "reverse-engineering",
+    "amiga-ocs",
+    "copperlist",
+    "defjam"
+  ],
+  "refined": {
+    "entry": "src/main.s",
+    "resource": "build/megademo.dat",
+    "name": "Defjam-Megademo-2026",
+    "version": "1.0"
+  }
+}

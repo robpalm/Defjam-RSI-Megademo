@@ -1,138 +1,58 @@
-# Amiga Demo Template
+# Defjam Megademo — No. 1 (version 0.8)
 
-A reusable restoration workspace for Amiga demos by Mr Magoo / Fenzie
-(The Young Ones, later DefJam). Based on the working development setups of
-The Mighty Copperlist and Vortex 42 Party Demo 2.
+![Refined title effect](assets/preview/title.png)
 
-This private template contains no historical demo binaries, graphics, music,
-Kickstart images or emulator binaries. Replace this README with the production
-README using the outline in [RESTORATION.md](RESTORATION.md).
+A six-part Amiga megademo by Fenzie of Defjam, with graphics by Lorien and soundtrack by The Black Adder. Preserved from **Accumulators Demo Collection 09**, whose menu identifies entry 1 as “DEFJAM MEGADEMO BY FENZIE”. The collection credits Cityhunter and gives 3 November 1988; this dates the archival collection, not necessarily the production's release. The uncompressed ADF in the [public Scene.org archive](https://files.scene.org/view/demos/groups/accumulators/amiga/accumulators-demo_collection_09.zip) was independently downloaded and SHA-256 verified to be identical to the preserved disk. [Demozoo’s pack entry](https://demozoo.org/productions/260646/) corroborates the compilation date. The surviving executable explicitly calls itself version 0.8 (“many improvements left”). Refined 1.0 is the 2026 restoration release of this v0.8 source, not the separately catalogued historical v1.0.
 
-## Start a project
+## Original and Refined
 
-1. On GitHub, use **Use this template → Create a new repository**. Choose a
-   production-specific name, e.g. `TYO-Arvika-Demo1`. Keep it private until
-   ready for publication.
-2. Clone the new repository and open its root in VS Code.
-3. Place exactly one unchanged original in `original/`.
-4. Run **Amiga: Initialize Demo** from **Tasks: Run Task**. The task creates
-   `demo.json` with the original's project-relative path and SHA-256.
-5. Run **Amiga: Analyze Original** and open `analysis/generated/report.json`.
-   Follow [RESTORATION.md](RESTORATION.md) before editing `src/main.s`.
+- **Original v0.8 (1988):** `original/Accumulators-DemoCollection09.adf`, the complete untouched historical disk; select demo 1 in its menu. SHA-256 `a6f0731cc1806987ff339579293a6b1257f2b310cbbbaad6b4441ae078bf62f3`.
+- **Refined 1.0 (2026):** `src/main.s` is the new system-facing assembler entry point. The six recovered 68000 effects, intertitle and music replay are built from named assembler include files in `src/effects/`. They retain the historical byte layout, and the build verifies the assembled image before applying documented compatibility patches and runtime relocation. The routines are mechanically lifted and annotated, rather than individually re-authored from scratch.
 
-Neither task asks you to rename the original or edit VS Code settings. The
-existing build and legacy emulator presets still use their `amiga.*` settings.
+## Effects
 
-## Debug the original
+1. Lorien's title image with Copper scanline-pointer scaling/flipping and sprite stars.
+2. DEFJAM letter animation and bidirectional scroller.
+3. Sword and metallic DEFJAM lettering.
+4. Wireframe text/object and large scroller.
+5. Rotating logo letters, stars and scroller.
+6. Closing wireframe globe and text pages.
 
-Choose **Copperline: Debug Original** in VS Code. Its preparation task checks
-the original from `demo.json` and stages a copy at `build/run/original/demo`.
-Copperline can write to the directory it launches from, so it only sees the
-staging directory, never `original/`. If preparation fails, do not choose
-**Debug Anyway**. The existing Kickstart 1.2/ADF configuration remains separate.
+The historical MEGADEMO intertitle separates the first five parts; left click advances (the transitions are animated). The final left click returns to AmigaDOS. The historical opening has no main music; the soundtrack begins after the first transition.
 
-This new configuration starts a HUNK executable with the A500/Kickstart 1.3
-profile and pauses at its entry. An unpacked `payload.raw` is a memory image,
-not a runnable DOS program. For Test The Sprite, set an instruction breakpoint
-at `$4D000` after entry and continue to investigate the unpacker handoff.
+## Restoration
 
-## Layout
+The original member is a 128,168-byte HUNK executable. Two layers were recovered: a backwards Tetragon-style LZ stream and marker-$5E RLE, recovering 184,670 and then 295,168 bytes. SHA-256 verifies each stage. The original memory map spans $28000–$700FF, with workspaces above the decoded data. Relocating hundreds of 32-bit operands alone is insufficient: Copper and Blitter high words, descriptor tables, sprite addresses, code pointers and in-place writable state also depend on the layout.
 
-```text
-.vscode/        Shared tasks, launch configurations and project settings
-original/       Unmodified historical executable
-analysis/       Disassembly, archival reconstruction and research notes
-assets/         Binary assets consumed by the assembler
-  preview/      PNG, WAV and optional video previews
-src/            Maintained restored assembly
-  main.s        Entry point (initially a smoke test)
-tools/          Verification and production-specific restoration scripts
-build/          Generated locally; ignored by Git
-RESTORATION.md   Restoration workflow and production README outline
-```
+The Refined entry point owns a dynamically allocated and aligned Chip RAM arena (64-KiB-congruent addresses preserve the original low-word pointer arithmetic). It dynamically opens graphics.library, reserves Paula with audio.device, takes and releases the Blitter, uses an Exec vertical-blank server rather than overwriting the native interrupt vector, and restores the caller's display and DMA state. Original TRAP-based supervisor changes, unsafe CIA timer writes and self-modifying alerts are removed. While owning the Blitter, Refined saves and masks the Blitter interrupt because the effects poll BBUSY; direct DOS launch can otherwise spend enough CPU time servicing line-blit interrupts to miss PAL frames. The original 50 Hz vector scroller cadence is restored and the prior interrupt enable is returned on exit. A particularly subtle historical star routine loaded the first four instruction bytes as a ROM pointer; after replacing timer instructions it would form an odd address. A local even address and private PRNG remove that dependency. The star distribution may differ from the historical CIA/ROM-derived seed, while the visual behavior remains.
 
-Empty directories are retained with `.gitkeep`; remove those placeholders when
-adding real files if desired. Keep required `.bin` assets tracked in Git.
+See [analysis/restoration.md](analysis/restoration.md) and [analysis/relocations.json](analysis/relocations.json) for the reviewed compatibility map. The original data, including its text, is unchanged. The pipeline assembles 2,860 active instructions from named source files, matches the recovered image byte-for-byte, then applies explicitly verified byte patches and relocation offsets. Further semantic naming and modernization of individual routines remain possible; the image hash deliberately prevents accidental changes until the corresponding map is updated.
 
-## Development environment
+## Build and launch
 
-Install vasm (`vasmm68k_mot`) and vlink on PATH. For macOS, if your tools are
-installed in `~/Developer/amiga/tools/bin`, add this to `~/.zprofile` and restart
-VS Code:
+Open the project in VS Code and press Cmd+Shift+B (**Amiga: Build**). This creates the executable and companion `build/megademo.dat`; both are required. The normal Copperline A500 direct run works with the resource in the same directory. **Amiga: ADF Refined** creates a bootable disk and verifies the resource readback. The original-disk task copies the archival ADF without altering it. Python 3, vasm, vlink, copperline-ctl and xdftool are required for the respective tasks; no private template is needed. The build uses the named assembler routines and checked data gaps, not the archive disk. Tested from an isolated copy containing only source, data asset, patch/relocation manifest and build helper, without the original disk or private template. All 28 unit tests pass.
 
-```sh
-export PATH="$HOME/Developer/amiga/tools/bin:$PATH"
-```
+## Assets and previews
 
-Use VS Code user settings (not repository settings) for machine-specific paths.
-Adjust this example to your own installation. All paths except `amiga.baseDir`
-are relative to that directory.
+The raw data gaps are under `assets/recovered/megademo-data.bin`; the active instruction bytes have been zeroed there so the actual machine code comes from assembler. Screenshots for five effects (the closing page contains historical personal contact information) and a short soundtrack excerpt are under `assets/preview/`. The text transcription is [assets/scrolltext.txt](assets/scrolltext.txt), a reading copy, not a separately edited build input. In the first scroller words are sometimes reversed by design.
 
-```jsonc
-{
-    "amiga.baseDir": "/Users/yourname/Developer/amiga",
-    "amiga.copperlineBin": "emulators/Copperline.app/Contents/MacOS/copperline",
-    "amiga.copperlineCtl": "emulators/Copperline.app/Contents/MacOS/copperline-ctl",
-    "amiga.fsUaeBin": "emulators/FS-UAE.app/Contents/MacOS/fs-uae",
-    "amiga.bootstrapRom": "firmwares/amiga-boot-a1000.rom",
-    "amiga.kickstart1.2": "firmwares/kick33180.A500",
-    "amiga.kickstart1.3": "firmwares/kick34005.A500",
-    "amiga.kickstartDisk1.2": "firmwares/kickdisks/kickstart-1.2.adf"
-}
-```
+## Verification
 
-Install the recommended Amiga Assembly extension (`prb28.amiga-assembly`) for
-the debug configuration. Use legally obtained firmware images stored outside
-this repository.
+Copperline A500, PAL, KS1.3: all six visual parts and intertitle transitions verified, music continuous after the first transition, clean return to the AmigaDOS 1.3 prompt after the sixth left click. Runtime resource ADF readback matches byte-for-byte. The modernized layout intentionally preserves visual effects rather than requiring byte-identical reconstructed executable code. Copperline A1000, PAL, KS1.2, 512 KiB: Refined ADF boot and animated title verified after reducing the arena and allocating exact alignment padding. All six click advances complete and return to AmigaDOS 1.2; the active score plays throughout the five music parts. The emulator WAV retains a constant (non-musical) DC level after exit on A1000, unlike the near-silent A500 capture. The sword originally rendered correctly on the A1000/OCS but not A500/ECS: the historical unsigned multiplication of a negative Y coordinate relied on 512 KiB Agnus address wrapping. Correct signed clipping now produces the same complete sword on both models (716×540, zero pixel differences). The sword’s two five-plane buffers use a 9856-byte plane stride. This preserves the 201 visible rows and the hidden rows used by the falling stone fragments, keeping the complete animation inside owned Chip RAM. On Copperline 1.4.0, 895 consecutive sword frames on A500/ECS and 894 on A1000/OCS match the archival A1000 animation pixel-for-pixel after the initial transition frame. The final A1000 boot and all six click advances still return to AmigaDOS 1.2 with 512 KiB. For the wireframe scroller, 1,200 consecutive scroll-step breakpoints in both Original and the corrected Refined show precisely one step each PAL frame (1,199 consecutive intervals). Later Kickstart versions are not yet verified.
 
-## Build and run
+## Original scrolltext (excerpt)
 
-Press **Cmd+Shift+B** to build. Alternatively, from the repository root:
+> Defjam and Red Sector Megademo Nr. 1. All routines made by Fenzie and all graphic made by Lorien! Ideas by Fenzie and Lorien. Version 0.8 (many improvements left)…
 
-```sh
-mkdir -p build
-vasmm68k_mot -m68000 -Fhunk -linedebug -no-opt -o build/GROUP-Demo-2026.o src/main.s
-vlink -bamigahunk -Bstatic -kick1 -o build/GROUP-Demo-2026 build/GROUP-Demo-2026.o
-```
+> Welcome to Defjam and Red Sector's Megademo. First a message from Fenzie and Lorien: The Young Ones are no longer alive, but the members are still alive, now in Defjam. Defjam routines by Fenzie, graphics by Lorien and soundtrack by The Black Adder. Press mousebutton to go on.
 
-Replace the sample name with the configured refined filename. The smoke test
-returns immediately to AmigaDOS and deliberately displays nothing.
+These are normalized readings of the active original scrollers. The complete historical bytes remain in the preserved image; personal contact details are not repeated in this reading copy.
 
-### Tasks
+## Credits
 
-| Task | Purpose |
-|---|---|
-| Amiga: Prepare | Create build directory |
-| Amiga: Assemble | Assemble main.s |
-| Amiga: Build | Assemble and link refined executable (default) |
-| Amiga: Clean | Remove refined executable and object file; does not remove ADFs |
-| Amiga: ADF Original | Create bootable ADF from original using copperline-ctl |
-| Amiga: ADF Refined | Build and create bootable ADF |
-
-### Launch configurations
-
-| Emulator | Version | Machine | Method |
-|---|---|---|---|
-| FS-UAE | Original | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A500 KS1.3 | Executable as virtual floppy |
-| Copperline | Original | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Direct --run |
-| Copperline | Refined | A500 KS1.3 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Amiga Assembly debugger |
-
-For A1000 Copperline launches, boot Kickstart from its disk and switch to the
-demo ADF when needed. The original configurations need an actual original file.
-Use ADF boot as a compatibility baseline; direct launch may leave different
-hardware state. See [Copperline issue #1155](https://github.com/CopperlineHQ/Copperline/issues/1155).
-
-The tasks, launch and extension configurations are copied unchanged from both
-existing restoration projects. Test compatibility per production; old demos
-may depend on particular machines, Kickstart versions or memory layouts.
-
-## Publication
-
-Keep generated build outputs, ROMs and machine-local configuration out of Git.
-Review rights to third-party music, graphics and code before making a repository
-public. No blanket licence is included: choose appropriate terms per production.
+- Code and text: Fenzie (Robert Palmqvist), as credited by the active scrolltext.
+- Graphics: Lorien, explicitly credited in the graphics and scrolltext.
+- Soundtrack: The Black Adder, as credited by the original.
+- Ideas: Fenzie and Lorien.
+- Historical compilation: Cityhunter (Accumulators).
+- 2026 compatibility restoration: Fenzie and dot-assisted reverse engineering.
