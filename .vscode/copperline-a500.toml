@@ -11,5 +11,6 @@ speed = 0
 floppy_sounds_volume = 20
 
 [display]
+overscan = "full"
 perf_overlay = true
 

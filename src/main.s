@@ -34,6 +34,15 @@ Start:
         bne.w FailRead
         bsr.w ClosePack
         bsr.w RelocateBank
+        bsr.w InstallSwordExperiment
+        bsr.w InstallSwordDrawExperiment
+        bsr.w InstallPreciseEffects
+        bsr.w InstallWireframeSpeed
+        bsr.w InstallWireframeTempo
+        bsr.w InstallWireframeDepth
+        bsr.w InstallIntertitleSkip
+        bsr.w InstallFinalAudioFade
+        bsr.w InstallFinalVisualFade
         bsr.w ReservePaula
         tst.l d0
         bne.w FailPaula
@@ -178,6 +187,7 @@ ReturnDOS:
         rts
 
 Intertitle:
+        clr.w IntertitleClickArmed
         move.l #$4b822-HistoricalBase,d0
         ; Fall through to the common protected call.
 
@@ -218,11 +228,13 @@ PhaseCopperTable:
         dc.l -1
 
 MusicServer:
+        addq.w #1,RenderFrameCounter
         movem.l d0-d7/a0-a6,-(sp)
         move.l ActiveMusicTick,d0
         beq.s .done
         move.l d0,a0
         jsr (a0)
+        bsr.w FinalAudioFadeTick
 .done:
         movem.l (sp)+,d0-d7/a0-a6
         moveq #0,d0
@@ -258,6 +270,15 @@ MusicInterrupt:
         dc.l MusicName,0,MusicServer
         even
 
+        include "src/experiments/sword.i"
+        include "src/experiments/sword-draw.i"
+        include "src/experiments/precision.i"
+        include "src/experiments/wireframe-speed.i"
+        include "src/experiments/wireframe-tempo.i"
+        include "src/experiments/wireframe-depth.i"
+        include "src/experiments/intertitle.i"
+        include "src/experiments/final-audio-fade.i"
+        include "src/experiments/final-visual-fade.i"
         include "src/audio-device.s"
         include "src/resources.s"
         include "src/relocations.i"
@@ -277,6 +298,15 @@ SavedPaulaIRQ: ds.w 1
 SavedModulation: ds.w 1
 RandomState: ds.w 1
 PhaseIndex: ds.w 1
+RenderFrameCounter: ds.w 1
+SwordLastSwapFrame: ds.w 1
+IntertitleClickArmed: ds.w 1
+FinalVisualFadeActive: ds.w 1
+FinalVisualFadeLastGain: ds.w 1
+FinalVisualFadeBlack: ds.w 1
+FinalVisualBlackFrame: ds.w 1
+FinalVisualColors: ds.w 31
+FinalVisualNibbles: ds.b 16
         even
 ActiveMusicTick: ds.l 1
 PackDos: ds.l 1

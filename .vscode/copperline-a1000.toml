@@ -13,3 +13,5 @@ floppy_sounds_volume = 20
 [memory]
 chip = "512K"
 
+[display]
+overscan = "full"

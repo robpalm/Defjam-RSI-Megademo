@@ -135,6 +135,50 @@ def apply_patches(image, manifest):
         last_end=offset+len(old)
     return verified(bytes(bank),manifest['patched_image_sha256'])
 
+def center_lettering(bank):
+    """Retain the eleven 32-pixel glyphs and their 352-pixel overscan.
+    Fetch 16 pixels earlier and delay both playfields four pixels; shift
+    the display window by the resulting -12 pixels. Full-overscan output
+    can then show both ends without shrinking the original art."""
+    out = bytearray(bank)
+    for address, original, centered in (
+        (0x4C138, 0x0000, 0x0044),  # BPLCON1: both playfields
+        (0x4C178, 0x1971, 0x1965),  # DIWSTRT
+        (0x4C17C, 0x28D1, 0x28C5),  # DIWSTOP
+        (0x4C180, 0x0030, 0x0028),  # DDFSTRT
+        (0x4C184, 0x00D8, 0x00D0),  # DDFSTOP
+    ):
+        offset = address - 0x28000
+        if struct.unpack_from('>H', bank, offset)[0] != original:
+            raise ValueError(f"Unexpected original lettering Copper word at {address:#x}")
+        struct.pack_into('>H', out, offset, centered)
+    return bytes(out)
+
+
+def shorten_intertitle(bank):
+    """Director's Cut: keep the original animation and music, but hold 150
+    instead of 350 PAL frames (three rather than seven seconds)."""
+    offset = 0x4B82A - 0x28000
+    original = bytes.fromhex("33fc015e0004b896")
+    if bank[offset:offset+len(original)] != original:
+        raise ValueError("Unexpected original intertitle countdown")
+    out = bytearray(bank)
+    struct.pack_into('>H', out, offset+2, 150)
+    return bytes(out)
+
+
+def shorten_sword_intro(bank):
+    """Halve the original still-logo wait, keeping both motion scripts and
+    the later pause between the outward and return sequences unchanged."""
+    offset = 0x4D084 - 0x28000
+    original = bytes.fromhex("103c00ff323c07d0")
+    if bank[offset:offset+len(original)] != original:
+        raise ValueError("Unexpected original sword intro countdown")
+    out = bytearray(bank)
+    struct.pack_into('>H', out, offset+2, 128)
+    return bytes(out)
+
+
 def pack(bank):
     if len(bank)!=IMAGE_BYTES: raise ValueError('Unexpected bank size')
     checksum=sum(word[0] for word in struct.iter_unpack('>I', bank)) & 0xffffffff
@@ -152,7 +196,15 @@ def prepare(root=ROOT):
         subprocess.run([vasm,'-Fbin','-m68000','-no-opt','-o',str(image_path),
                         'src/effects.s'],cwd=root,check=True)
         image=verified(image_path.read_bytes(),PAYLOAD_SHA)
-    data=pack(apply_patches(image,manifest))
+    from stone_paths import smooth_stone_paths
+    from closing_palette import brighten_closing_palette
+    bank=apply_patches(image,manifest)
+    bank=smooth_stone_paths(bank)
+    bank=shorten_intertitle(bank)
+    bank=center_lettering(bank)
+    bank=shorten_sword_intro(bank)
+    bank=brighten_closing_palette(bank)
+    data=pack(bank)
     (root/'build/megademo.dat').write_bytes(data)
     return data
 
