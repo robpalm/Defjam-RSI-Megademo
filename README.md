@@ -1,4 +1,4 @@
-# Defjam Megademo — No. 1 (version 0.8)
+# Defjam & RSI — Megademo — No. 1 (version 0.8)
 
 ![Refined title effect](assets/preview/title.png)
 

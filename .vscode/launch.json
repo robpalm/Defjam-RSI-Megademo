@@ -6,7 +6,7 @@
       "name": "FS-UAE / Original / A1000 / KS1.2",
       "type": "node-terminal",
       "request": "launch",
-      "command": "exec \"${config:amiga.baseDir}/${config:amiga.fsUaeBin}\" --amiga-model=A1000 --kickstart-file=\"${config:amiga.baseDir}/${config:amiga.kickstart1.2}\" --floppy-drive-0=\"${workspaceFolder}/${config:amiga.buildDir}/Defjam-Megademo-original.adf\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.fsUaeBin}\" --amiga-model=A1000 --kickstart-file=\"${config:amiga.baseDir}/${config:amiga.kickstart1.2}\" --floppy-drive-0=\"${workspaceFolder}/${config:amiga.buildDir}/Defjam-RSI-Megademo-original.adf\"",
       "preLaunchTask": "Amiga: ADF Original"
     },
     // FS-UAE - Refined
@@ -29,14 +29,14 @@
       "name": "Copperline / Original / A1000 / KS1.2",
       "type": "node-terminal",
       "request": "launch",
-      "command": "exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --config \"${workspaceFolder}/.vscode/copperline-a1000.toml\" \"${config:amiga.baseDir}/${config:amiga.bootstrapRom}\" \"${config:amiga.baseDir}/${config:amiga.kickstartDisk1.2}\" --insert-disk-after 40 0 \"${workspaceFolder}/${config:amiga.buildDir}/Defjam-Megademo-original.adf\" \"${workspaceFolder}/${config:amiga.buildDir}/Defjam-Megademo-original.adf\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --config \"${workspaceFolder}/.vscode/copperline-a1000.toml\" \"${config:amiga.baseDir}/${config:amiga.bootstrapRom}\" \"${config:amiga.baseDir}/${config:amiga.kickstartDisk1.2}\" --insert-disk-after 40 0 \"${workspaceFolder}/${config:amiga.buildDir}/Defjam-RSI-Megademo-original.adf\" \"${workspaceFolder}/${config:amiga.buildDir}/Defjam-RSI-Megademo-original.adf\"",
       "preLaunchTask": "Amiga: ADF Original"
     },
     {
       "name": "Copperline / Original / A500 / KS1.3 / ADF",
       "type": "node-terminal",
       "request": "launch",
-      "command": "exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --config \"${workspaceFolder}/.vscode/copperline-a500.toml\" \"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\" \"${workspaceFolder}/${config:amiga.buildDir}/Defjam-Megademo-original.adf\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --config \"${workspaceFolder}/.vscode/copperline-a500.toml\" \"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\" \"${workspaceFolder}/${config:amiga.buildDir}/Defjam-RSI-Megademo-original.adf\"",
       "preLaunchTask": "Amiga: ADF Original"
     },
     // Copperline - Refined

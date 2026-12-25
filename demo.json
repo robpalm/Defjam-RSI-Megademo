@@ -4,7 +4,7 @@
     "path": "original/Accumulators-DemoCollection09.adf",
     "sha256": "a6f0731cc1806987ff339579293a6b1257f2b310cbbbaad6b4441ae078bf62f3"
   },
-  "title": "Defjam Megademo",
+  "title": "Defjam & RSI Megademo",
   "version": "0.8",
   "year": 1988,
   "group": "Defjam / Red Sector",
@@ -22,7 +22,7 @@
   "refined": {
     "entry": "src/main.s",
     "resource": "build/megademo.dat",
-    "name": "Defjam-Megademo-2026",
+    "name": "Defjam-RSI-Megademo-2026",
     "version": "1.0"
   }
 }

@@ -228,7 +228,7 @@ def original(root=ROOT,xdftool='xdftool',save_build=False):
     (out/'megademo.json').write_text(json.dumps(report,indent=2)+'\n')
     if save_build:
         (root/'build').mkdir(exist_ok=True)
-        (root/'build/Defjam-Megademo-original.adf').write_bytes(data)
+        (root/'build/Defjam-RSI-Megademo-original.adf').write_bytes(data)
     return payload
 
 def adf(executable,ctl,xdftool):
